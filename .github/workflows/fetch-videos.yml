@@ -1,0 +1,67 @@
+name: Fetch live videos
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fetch-videos.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download videos under 100MB from live site
+        run: |
+          cat > /tmp/fetch.py <<'PY'
+          import re, os, urllib.request, urllib.parse
+          html = open('index.html', encoding='utf-8', errors='ignore').read()
+          paths = sorted(set(re.findall(r'assets/videos/[^"<>]+?\.mp4', html)))
+          print('REFERENCED', len(paths), flush=True)
+          os.makedirs('assets/videos', exist_ok=True)
+          skipped = []
+          done = 0
+          for p in paths:
+              url = 'https://editswithsumit.com/' + urllib.parse.quote(p)
+              try:
+                  req = urllib.request.Request(url, method='HEAD', headers={'User-Agent':'Mozilla/5.0'})
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      size = int(r.headers.get('Content-Length') or 0)
+                  print('SIZE', size, p, flush=True)
+                  if size >= 100*1024*1024:
+                      skipped.append(f'SKIPPED_OVER_100MB {size} {p}')
+                      continue
+                  req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+                  with urllib.request.urlopen(req, timeout=300) as r, open(p, 'wb') as out:
+                      while True:
+                          chunk = r.read(1024*1024)
+                          if not chunk:
+                              break
+                          out.write(chunk)
+                  actual = os.path.getsize(p)
+                  print('DOWNLOADED', actual, p, flush=True)
+                  if actual >= 100*1024*1024 or actual == 0:
+                      os.remove(p)
+                      skipped.append(f'SKIPPED_BAD_SIZE {actual} {p}')
+                  else:
+                      done += 1
+              except Exception as e:
+                  print('FAILED', p, repr(e), flush=True)
+                  skipped.append(f'FAILED {p} {e}')
+                  if os.path.exists(p):
+                      os.remove(p)
+          print('DONE_COUNT', done, flush=True)
+          open('/tmp/skipped.txt','w').write('\n'.join(skipped) if skipped else 'none skipped')
+          PY
+          python3 /tmp/fetch.py
+          cat /tmp/skipped.txt
+          rm .github/workflows/fetch-videos.yml
+      - name: Commit fetched videos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos .github/workflows/fetch-videos.yml
+          git status --short
+          git commit -m "Add assets/videos from live site" -m "$(cat /tmp/skipped.txt)"
+          git push
