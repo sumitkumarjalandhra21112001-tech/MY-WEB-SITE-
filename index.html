@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en" class="lenis lenis-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>SUMIT KUMAR | Cinematic Video Editor &amp; Motion Designer</title>
+  
+  <meta name="description" content="Portfolio of Sumit Kumar — Professional Video Editor with 2+ years of experience in Premiere Pro, After Effects, and CapCut. Crafting cinematic edits that stop the scroll." />
+  <meta name="keywords" content="Sumit Kumar, Video Editor, Premiere Pro, After Effects, CapCut, Cinematic Video Editing, Reels, Motion Design, Color Grading" />
+  <meta name="author" content="Sumit Kumar" />
+  
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SUMIT KUMAR | Cinematic Video Editor" />
+  <meta property="og:description" content="Editing that hits different. Explore high-retention reels, brand commercials, and cinematic storytelling." />
+  <meta property="og:theme-color" content="#000000" />
+
+  <!-- Google Fonts: Syne, Bebas Neue, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Icons (FontAwesome 6) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/grain.css" />
+
+  <!-- GSAP, Three.js, Lenis Libraries via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
+  <!-- Early Theme Initialization (Zero-Flash) -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('sumit_portfolio_theme');
+        var theme = savedTheme ? savedTheme : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="loading-state">
+
+  <!-- ============================================================
+       0. CINEMATIC OVERLAYS (Grain, Scanlines, Light Streaks)
+       ============================================================ -->
+  <div class="film-grain-overlay" aria-hidden="true"></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div class="anamorphic-streak" aria-hidden="true"></div>
+  <div class="flash-cut-overlay" id="flashCut" aria-hidden="true"></div>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="customCursor" aria-hidden="true">
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring">
+      <span class="cursor-label" id="cursorLabel">VIEW</span>
+      <i class="fa-solid fa-play cursor-icon" id="cursorIcon"></i>
+    </div>
+  </div>
+
+  <!-- Top NLE Video Timeline Progress Scrubber -->
+  <div class="timeline-progress-bar" id="timelineProgressBar">
+    <div class="timeline-track">
+      <div class="timeline-fill" id="timelineFill"></div>
+      <div class="timeline-playhead" id="timelinePlayhead"></div>
+    </div>
+    <div class="timeline-meta">
+      <span class="timecode-display" id="globalTimecode">TC 00:00:00:00</span>
+      <span class="fps-badge">60.00 FPS · 4K PRORES</span>
+      <span class="render-badge"><span class="pulse-dot"></span> REALTIME RENDER</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 1: CINEMATIC FULL-SCREEN LOADER
+       ============================================================ -->
+  <aside class="cinematic-loader" id="cinematicLoader" aria-label="Loading sequence">
+    <div class="loader-backdrop"></div>
+    <div class="loader-projector-flicker"></div>
+    
+    <!-- Timecode & NLE Calibration Header -->
+    <div class="loader-calibration">
+      <div class="cal-left">
+        <span class="rec-dot"></span> <span class="rec-text">REC [4K UHD]</span>
+        <span class="aspect-ratio-tag">2.39:1 CINEMASCOPE</span>
+      </div>
+      <div class="cal-right">
+        <span class="loader-tc" id="loaderTimecode">00:00:00:00</span>
+      </div>
+    </div>
+
+    <!-- Center Loader Content -->
+    <div class="loader-center">
+      <div class="loader-film-clapper">
+        <div class="clapper-bars"></div>
+      </div>
+      
+      <!-- Video Timeline Draw Line -->
+      <div class="loader-timeline-bar-wrapper">
+        <div class="loader-timeline-bar" id="loaderTimelineBar"></div>
+      </div>
+      
+      <!-- Staggered Typography Reveal -->
+      <div class="loader-brand-title">
+        <span class="title-char">S</span>
+        <span class="title-char">U</span>
+        <span class="title-char">M</span>
+        <span class="title-char">I</span>
+        <span class="title-char">T</span>
+        <span class="title-char space">&nbsp;</span>
+        <span class="title-char">K</span>
+        <span class="title-char">U</span>
+        <span class="title-char">M</span>
+        <span class="title-char">A</span>
+        <span class="title-char">R</span>
+        <span class="blinking-cursor">|</span>
+      </div>
+
+      <div class="loader-subtitle" id="loaderSubtitle">
+        <span class="sub-word">PROFESSIONAL</span>
+        <span class="sub-dot">·</span>
+        <span class="sub-word">VIDEO</span>
+        <span class="sub-dot">·</span>
+        <span class="sub-word">EDITOR</span>
+      </div>
+
+      <div class="loader-tools-ticker">
+        <span>PREMIERE PRO</span>
+        <span class="sep">/</span>
+        <span>AFTER EFFECTS</span>
+        <span class="sep">/</span>
+        <span>CAPCUT PRO</span>
+      </div>
+    </div>
+
+    <!-- Bottom Skip Action -->
+    <div class="loader-bottom">
+      <button class="skip-loader-btn" id="skipLoaderBtn" type="button">
+        SKIP INTRO <i class="fa-solid fa-forward-step"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       NAVIGATION HEADER
+       ============================================================ -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      
+      <!-- Logo / Monogram -->
+      <a href="#hero" class="brand-logo magnetic-target" aria-label="Sumit Kumar Home">
+        <div class="logo-mark">
+          <span class="mark-letter">S</span>
+          <span class="mark-letter gold">K</span>
+          <div class="logo-cut-line"></div>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">SUMIT KUMAR</span>
+          <span class="logo-role">VIDEO EDITOR</span>
+        </div>
+      </a>
+
+      <!-- Status Badge -->
+      <div class="status-pill hide-mobile">
+        <span class="status-indicator"></span>
+        <span class="status-label">OPEN FOR COMMISSIONS</span>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul class="nav-list">
+          <li><a href="#interview" class="nav-link magnetic-target" data-hover="ABOUT"><span>01.</span> ABOUT</a></li>
+          <li><a href="#showcase" class="nav-link magnetic-target" data-hover="WORK"><span>02.</span> SHOWREEL</a></li>
+          <li><a href="#services" class="nav-link magnetic-target" data-hover="SERVICES"><span>03.</span> SERVICES</a></li>
+          <li><a href="#process" class="nav-link magnetic-target" data-hover="PROCESS"><span>04.</span> WORKFLOW</a></li>
+          <li><a href="#cta" class="nav-link magnetic-target" data-hover="CONTACT"><span>05.</span> CONTACT</a></li>
+        </ul>
+      </nav>
+
+      <!-- Action Controls (Theme Switch, Sound & WhatsApp CTA) -->
+      <div class="header-actions">
+        <!-- Theme Mode Toggle (Light / Dark) -->
+        <button class="theme-toggle-btn magnetic-target" id="themeToggleBtn" type="button" aria-label="Toggle Light and Dark Mode" title="Toggle Light / Dark Mode">
+          <div class="theme-icon-track">
+            <i class="fa-solid fa-sun theme-icon sun-icon"></i>
+            <i class="fa-solid fa-moon theme-icon moon-icon"></i>
+          </div>
+          <span class="theme-label" id="themeLabel">LIGHT</span>
+        </button>
+
+        <!-- Audio Sound Toggle -->
+        <button class="sound-toggle-btn magnetic-target" id="soundToggleBtn" type="button" aria-label="Toggle Cinematic Sound" title="Toggle Sound FX">
+          <div class="sound-bars" id="soundBars">
+            <span class="s-bar"></span>
+            <span class="s-bar"></span>
+            <span class="s-bar"></span>
+            <span class="s-bar"></span>
+          </div>
+          <span class="sound-label" id="soundLabel">SOUND: OFF</span>
+        </button>
+
+        <!-- Direct WhatsApp Action -->
+        <a href="https://wa.me/917626874637?text=Hi%20Sumit,%20I%20saw%20your%20portfolio%20and%20want%20to%20hire%20you%20for%20a%20video%20editing%20project!" target="_blank" rel="noopener noreferrer" class="btn btn-header magnetic-target">
+          <i class="fa-brands fa-whatsapp whatsapp-icon"></i>
+          <span>LET'S TALK</span>
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+      </button>
+
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-drawer" id="mobileDrawer">
+      <nav class="mobile-nav">
+        <a href="#interview" class="mobile-link"><span>01</span> ABOUT SUMIT</a>
+        <a href="#showcase" class="mobile-link"><span>02</span> SIGNATURE WORK</a>
+        <a href="#services" class="mobile-link"><span>03</span> SERVICES &amp; CAPABILITIES</a>
+        <a href="#process" class="mobile-link"><span>04</span> EDITING WORKFLOW</a>
+        <a href="#cta" class="mobile-link"><span>05</span> START A PROJECT</a>
+      </nav>
+      <div class="mobile-drawer-controls">
+        <button class="theme-toggle-btn-mobile" id="mobileThemeToggleBtn" type="button" aria-label="Toggle Theme Mode">
+          <div class="mobile-theme-info">
+            <i class="fa-solid fa-circle-half-stroke mobile-theme-icon" id="mobileThemeIcon"></i>
+            <span class="mobile-theme-text">THEME: <strong id="mobileThemeLabel">DARK MODE</strong></span>
+          </div>
+          <div class="theme-switch-pill" id="mobileSwitchPill">
+            <span class="theme-switch-thumb"></span>
+          </div>
+        </button>
+      </div>
+      <div class="mobile-drawer-footer">
+        <a href="https://wa.me/917626874637?text=Hi%20Sumit!%20I'm%20ready%20to%20start%20a%20video%20editing%20project.%20Let's%20discuss%20details." target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-full btn-mobile-wa">
+          <i class="fa-brands fa-whatsapp"></i> <span>MESSAGE ON WHATSAPP</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       BACKGROUND THREE.JS CANVAS
+       ============================================================ -->
+  <div class="three-canvas-container" id="threeCanvasContainer" aria-hidden="true">
+    <canvas id="threeHeroCanvas"></canvas>
+  </div>
+
+  <!-- MAIN SCROLL WRAPPER (LENIS) -->
+  <main id="smooth-wrapper">
+    <div id="smooth-content">
+
+      <!-- ============================================================
+           SECTION 2: HERO SECTION
+           ============================================================ -->
+      <section class="hero-section section-fullscreen" id="hero">
+        <div class="container hero-container">
+          
+          <!-- Cinematic Eyebrow -->
+          <div class="hero-eyebrow-wrapper">
+            <div class="gold-line-tag">
+              <span class="gold-dot"></span>
+              <span class="eyebrow-text">CREATIVE DIRECTOR OF YOUR STORY</span>
+            </div>
+            <div class="hero-nle-tag">
+              <span class="time-stamp">SEQ_01 // HERO_CUT</span>
+            </div>
+          </div>
+
+          <!-- Massive Cinematic Headline -->
+          <h1 class="hero-headline" aria-label="Editing That Hits Different">
+            <div class="headline-line"><span class="hero-word">EDITING</span> <span class="hero-word">THAT</span></div>
+            <div class="headline-line"><span class="hero-word gold-gradient-text">HITS</span> <span class="hero-word outline-text">DIFFERENT.</span></div>
+          </h1>
+
+          <!-- Subtext Badges -->
+          <div class="hero-subtext-container">
+            <div class="tools-pill-group">
+              <span class="tool-pill"><i class="fa-solid fa-film"></i> Premiere Pro</span>
+              <span class="tool-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> After Effects</span>
+              <span class="tool-pill"><i class="fa-solid fa-scissors"></i> CapCut Pro</span>
+            </div>
+            <p class="hero-subparagraph">
+              <strong>2+ Years Experience</strong> · Crafting high-converting visual stories for Brands, Creators &amp; Digital Agencies.
+            </p>
+          </div>
+
+          <!-- CTA Button Group -->
+          <div class="hero-cta-group">
+            <a href="#showcase" class="btn btn-primary magnetic-target ripple-btn" id="heroShowcaseBtn">
+              <span class="btn-text">VIEW MY WORK</span>
+              <span class="btn-icon"><i class="fa-solid fa-arrow-down"></i></span>
+            </a>
+            
+            <a href="https://wa.me/917626874637?text=Hi%20Sumit,%20I'd%20like%20to%20start%20a%20new%20video%20project." target="_blank" rel="noopener noreferrer" class="btn btn-secondary magnetic-target ripple-btn">
+              <span class="btn-text">START A PROJECT</span>
+              <span class="btn-icon"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+          </div>
+
+          <!-- Scroll Indicator -->
+          <div class="hero-scroll-indicator">
+            <div class="scroll-countdown-track">
+              <div class="scroll-line-pulse"></div>
+            </div>
+            <span class="scroll-text">SCROLL TO EXPLORE</span>
+            <span class="scroll-frame-num">FRAME 001 // NLE</span>
+          </div>
+
+        </div>
+
+        <!-- Decorative Film Strip Borders -->
+        <div class="film-strip-border top" aria-hidden="true">
+          <div class="sprockets"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 3: THE SELF-INTRODUCTION ("THE INTERVIEW")
+           ============================================================ -->
+      <section class="interview-section" id="interview">
+        <div class="film-wipe-mask" id="interviewWipeMask"></div>
+
+        <div class="container interview-grid">
+          
+          <!-- Left: 3D Cinematic Visualizer & Editor Aura -->
+          <div class="interview-visual-column">
+            <div class="editor-orb-wrapper">
+              <div class="orb-glow-core"></div>
+              <div class="orb-ring ring-1"></div>
+              <div class="orb-ring ring-2"></div>
+              <div class="orb-ring ring-3"></div>
+              
+              <!-- NLE Audio Waveform Simulation Card -->
+              <div class="editor-visual-card glass-panel">
+                <div class="card-header-bar">
+                  <span class="red-rec">● LIVE INTERVIEW</span>
+                  <span class="cam-lens">4K 24FPS · 50MM F/1.2</span>
+                </div>
+                
+                <div class="editor-silhouette-art">
+                  <div class="silhouette-glow"></div>
+                  <!-- Stylized NLE Track Monitor Visual -->
+                  <div class="nle-screen-mock">
+                    <div class="track-line tr-1"></div>
+                    <div class="track-line tr-2"></div>
+                    <div class="track-line tr-3"></div>
+                    <div class="audio-wave-bars">
+                      <span class="wv"></span><span class="wv"></span><span class="wv"></span>
+                      <span class="wv"></span><span class="wv"></span><span class="wv"></span>
+                      <span class="wv"></span><span class="wv"></span><span class="wv"></span>
+                      <span class="wv"></span><span class="wv"></span><span class="wv"></span>
+                      <span class="wv"></span><span class="wv"></span><span class="wv"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-caption">
+                  <div class="caption-title">SUMIT KUMAR</div>
+                  <div class="caption-role">LEAD EDITOR &amp; STORY ARCHITECT</div>
+                </div>
+              </div>
+
+              <!-- Decorative Floating HUD elements -->
+              <div class="hud-badge hud-1">
+                <i class="fa-solid fa-bolt gold"></i>
+                <span>HIGH RETENTION PACING</span>
+              </div>
+              <div class="hud-badge hud-2">
+                <i class="fa-solid fa-sliders cyan"></i>
+                <span>DYNAMIC SOUND DESIGN</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Word-by-Word Live Subtitle Reveal -->
+          <div class="interview-text-column">
+            
+            <div class="section-tag">
+              <span class="tag-number">01</span>
+              <span class="tag-line"></span>
+              <span class="tag-label">THE PHILOSOPHY</span>
+            </div>
+
+            <!-- Dynamic Word-by-Word Subtitle Reveal -->
+            <div class="speaking-statement-box" id="speakingStatement">
+              <div class="speak-line"><span class="speak-word">HI.</span></div>
+              <div class="speak-line"><span class="speak-word">I'M</span> <span class="speak-word gold-gradient-text">SUMIT</span> <span class="speak-word gold-gradient-text">KUMAR.</span></div>
+              <div class="speak-line"><span class="speak-word">I</span> <span class="speak-word">DON'T</span> <span class="speak-word">JUST</span> <span class="speak-word">EDIT</span> <span class="speak-word">VIDEOS.</span></div>
+              <div class="speak-line"><span class="speak-word">I</span> <span class="speak-word">CRAFT</span> <span class="speak-word">THE</span> <span class="speak-word">MOMENT</span></div>
+              <div class="speak-line"><span class="speak-word electric-blue-text">YOUR</span> <span class="speak-word electric-blue-text">AUDIENCE</span> <span class="speak-word electric-blue-text">STOPS</span> <span class="speak-word electric-blue-text">SCROLLING.</span></div>
+            </div>
+
+            <!-- Narrative Paragraph -->
+            <p class="interview-paragraph" id="interviewParagraph">
+              With <strong>2+ years of professional experience</strong>, I combine storytelling, motion design, and visual psychology to create edits that feel cinematic, intentional, and powerful. Every frame is a decision. Every cut tells a story.
+            </p>
+
+            <!-- 3 Glassmorphism Stat Cards -->
+            <div class="interview-stats-grid">
+              
+              <!-- Stat 1 -->
+              <div class="stat-card glass-panel magnetic-target">
+                <div class="stat-top">
+                  <span class="stat-number" data-target="2">2</span><span class="stat-suffix">+</span>
+                </div>
+                <div class="stat-title">YEARS EXPERIENCE</div>
+                <p class="stat-desc">Full-time editing craft</p>
+                <div class="card-corner-accent"></div>
+              </div>
+
+              <!-- Stat 2 -->
+              <div class="stat-card glass-panel magnetic-target">
+                <div class="stat-top tools-count">
+                  <i class="fa-solid fa-sliders gold"></i>
+                </div>
+                <div class="stat-title">PRO TOOLKIT</div>
+                <p class="stat-desc">Premiere · After Effects · CapCut</p>
+                <div class="card-corner-accent"></div>
+              </div>
+
+              <!-- Stat 3 -->
+              <div class="stat-card glass-panel magnetic-target">
+                <div class="stat-top">
+                  <span class="stat-number" data-target="150">150</span><span class="stat-suffix">+</span>
+                </div>
+                <div class="stat-title">VIRAL CUTS DELIVERED</div>
+                <p class="stat-desc">Brands · Creators · Growth</p>
+                <div class="card-corner-accent"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 4: SIGNATURE REEL (HORIZONTAL SCROLL TIMELINE)
+           ============================================================ -->
+      <!-- ============================================================
+           SECTION 4: 9:16 VERTICAL VIDEO SHOWCASE (4-COLUMN GRID)
+           ============================================================ -->
+      <section class="showcase-section" id="showcase">
+        <div class="container">
+          
+          <!-- Section Header Centered -->
+          <div class="section-header-centered">
+            <div class="section-tag center">
+              <span class="tag-number">02</span>
+              <span class="tag-line"></span>
+              <span class="tag-label">CURATED WORK</span>
+            </div>
+            <h2 class="section-title">FEATURED <span class="gold-gradient-text">VIDEO EDITS</span></h2>
+            <p class="section-subtitle">
+              High-converting social media reels, commercial ads, and motion graphics engineered to stop the thumb.
+            </p>
+          </div>
+
+          <!-- Category Filter Pill Switcher -->
+          <div class="video-filter-pill-container" id="videoFilterContainer">
+            <!-- Filter Pills Track -->
+            <div class="filter-pills-track" role="tablist" aria-label="Video Categories">
+              <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-film"></i></span>
+                <span class="pill-text">All Projects</span>
+                <span class="pill-count">30</span>
+              </button>
+              <button class="filter-pill" data-filter="ai" role="tab" aria-selected="false" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <span class="pill-text">AI &amp; Motion Visuals</span>
+                <span class="pill-count">8</span>
+              </button>
+              <button class="filter-pill" data-filter="commercial" role="tab" aria-selected="false" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-clapperboard"></i></span>
+                <span class="pill-text">Brand Commercial &amp; Product</span>
+                <span class="pill-count">2</span>
+              </button>
+              <button class="filter-pill" data-filter="doctor" role="tab" aria-selected="false" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-user-doctor"></i></span>
+                <span class="pill-text">Medical &amp; Doctor Info</span>
+                <span class="pill-count">3</span>
+              </button>
+              <button class="filter-pill" data-filter="realestate" role="tab" aria-selected="false" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-building"></i></span>
+                <span class="pill-text">Real Estate</span>
+                <span class="pill-count">5</span>
+              </button>
+              <button class="filter-pill" data-filter="info" role="tab" aria-selected="false" type="button">
+                <span class="pill-icon"><i class="fa-solid fa-bolt"></i></span>
+                <span class="pill-text">Faceless &amp; Info Edits</span>
+                <span class="pill-count">12</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 30-Video Vertical Showcase Grid -->
+          <div class="video-showcase-grid" id="videoShowcaseGrid">
+            
+            <!-- AI & MOTION VISUALS (8 Videos) -->
+
+            <!-- CARD 01 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="01" data-video-src="assets/videos/22 july ai video.mp4" data-title="AI Kinetic Motion &amp; VFX Reel" data-tools="Premiere Pro + After Effects + AI Tools" data-summary="Cinematic visual storytelling, dynamic pacing, kinetic graphics, and crisp sound design crafted for high impact social reach.">
+              <div class="card-video-canvas v-thumb-1">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/22 july ai video.mp4">
+                  <source src="assets/videos/22 july ai video.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI MOTION REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> AI CREATIVE</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Motion Reel"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">AI ANIMATION &amp; PACING</div>
+                  <h3 class="video-card-title">AI KINETIC STORY</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- CARD 03 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="03" data-video-src="assets/videos/ai cinematic video 4 .mp4" data-title="AI Cinematic Sci-Fi Sequence" data-tools="Midjourney + Runway Gen-2 + After Effects" data-summary="Futuristic sci-fi atmosphere with generative rendering, synthetic voiceover, and deep sound design.">
+              <div class="card-video-canvas v-thumb-3">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/ai cinematic video 4 .mp4">
+                  <source src="assets/videos/ai cinematic video 4 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI CINEMATIC VOL 4</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-robot"></i> NEURAL SCI-FI</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Sci-Fi Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">NEURAL RENDERING</div>
+                  <h3 class="video-card-title">SCI-FI WORLD</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 04 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="04" data-video-src="assets/videos/ai cinematic video 5 .mp4" data-title="AI Visual Worldbuilding Vol. 5" data-tools="AI Animation + Premiere Pro" data-summary="Atmospheric visual storytelling sequence featuring fluid neural morphing and dynamic color grading.">
+              <div class="card-video-canvas v-thumb-4">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/ai cinematic video 5 .mp4">
+                  <source src="assets/videos/ai cinematic video 5 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI CINEMATIC VOL 5</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-mountain-sun"></i> VISUAL LAB</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Cinematic Vol 5"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">GEN-2 ATMOSPHERE</div>
+                  <h3 class="video-card-title">ATMOSPHERIC REEL</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 05 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="05" data-video-src="assets/videos/ai cinematic video 6 .mp4" data-title="AI Mythic Atmosphere Reel" data-tools="Runway Gen-2 + After Effects" data-summary="Epic fantasy environments and mythic visual sequences built with neural rendering and organic SFX.">
+              <div class="card-video-canvas v-thumb-5">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/ai cinematic video 6 .mp4">
+                  <source src="assets/videos/ai cinematic video 6 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI CINEMATIC VOL 6</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-dragon"></i> MYTHIC AI</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Cinematic Vol 6"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">MYTHIC VISUALS</div>
+                  <h3 class="video-card-title">NEURAL LANDSCAPES</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+
+            <!-- CARD 09 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="09" data-video-src="assets/videos/AI PRODUCRT  VIDEO 4 .mp4" data-title="AI Commercial Product Teaser" data-tools="Runway Gen-2 + AE + Premiere Pro" data-summary="Futuristic product visualization teaser with artificial intelligence lighting and sleek motion graphics.">
+              <div class="card-video-canvas v-thumb-9">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/AI PRODUCRT  VIDEO 4 .mp4">
+                  <source src="assets/videos/AI PRODUCRT  VIDEO 4 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI PRODUCT TEASER</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-box-open"></i> FUTURE PRODUCT</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Product Video 4"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">PRODUCT VISUALIZATION</div>
+                  <h3 class="video-card-title">FUTURE PRODUCT REEL</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- CARD 12 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="12" data-video-src="assets/videos/AI PRODUCT VIDEO 3 .mp4" data-title="Futuristic Product Commercial" data-tools="Runway Gen-2 + Sound FX" data-summary="Dynamic product advertisement sequence featuring high-resolution neural rendering and quick cuts.">
+              <div class="card-video-canvas v-thumb-12">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/AI PRODUCT VIDEO 3 .mp4">
+                  <source src="assets/videos/AI PRODUCT VIDEO 3 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI PRODUCT VOL 3</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-cube"></i> TECH LABS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Product Video 3"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">COMMERCIAL PACING</div>
+                  <h3 class="video-card-title">HIGH-IMPACT AD</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 13 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="13" data-video-src="assets/videos/AI PRODUCT VIDEO.mp4" data-title="Generative Product Ad Reel" data-tools="AI Motion Graphics + Premiere Pro" data-summary="Generative AI product ad cut with sleek visual effects, dynamic lighting transitions, and audio sync.">
+              <div class="card-video-canvas v-thumb-13">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/AI PRODUCT VIDEO.mp4">
+                  <source src="assets/videos/AI PRODUCT VIDEO.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI PRODUCT REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-lightbulb"></i> INNOVATION AD</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Product Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">AI AD ANIMATION</div>
+                  <h3 class="video-card-title">PRODUCT STORY</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- CARD 16 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="ai" data-project="16" data-video-src="assets/videos/AI VIDEO STYLE  (2).mp4" data-title="AI Synthetic Motion Reel" data-tools="AI Animation Suite + AE" data-summary="Experimental visual motion edit featuring neural artwork, glitch transitions, and kinetic typography.">
+              <div class="card-video-canvas v-thumb-16">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/AI VIDEO STYLE  (2).mp4">
+                  <source src="assets/videos/AI VIDEO STYLE  (2).mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">AI MOTION VOL 2</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-sparkles"></i> SYNTHETIC MOTION</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play AI Video Style 2"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">KINETIC SYNTHESIS</div>
+                  <h3 class="video-card-title">NEURAL ANIMATION</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- BRAND COMMERCIAL & PRODUCT (2 Videos) -->
+
+            <!-- CARD 18 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="commercial" data-project="18" data-video-src="assets/videos/24 minirals aniks bee farming.mp4" data-title="Anik's Bee Farming &amp; 24 Minerals Story" data-tools="Premiere Pro + Motion Graphics" data-summary="Engaging educational and commercial short-form video with macro visuals, callouts, and fast-paced color grading.">
+              <div class="card-video-canvas v-thumb-18">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/24 minirals aniks bee farming.mp4">
+                  <source src="assets/videos/24 minirals aniks bee farming.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">COMMERCIAL REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-jar"></i> ANIK'S BEE FARMING</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Anik's Bee Farming Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">PRODUCT BRANDING STORY</div>
+                  <h3 class="video-card-title">24 MINERALS &amp; HONEY</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 19 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="commercial" data-project="19" data-video-src="assets/videos/SHOWING REEL .mp4" data-title="Commercial Editing Showcase Reel" data-tools="Premiere Pro + Color Grading" data-summary="High-energy reel displaying client brand commercials, sleek transitions, and punchy sound design.">
+              <div class="card-video-canvas v-thumb-19">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/SHOWING REEL .mp4">
+                  <source src="assets/videos/SHOWING REEL .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">SHOWCASE REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-clapperboard"></i> COMMERCIAL STUDIO</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Showing Reel"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">BRAND COMMERCIAL</div>
+                  <h3 class="video-card-title">MASTER SHOWCASE</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- MEDICAL & DOCTOR INFO (6 Videos) -->
+
+            <!-- CARD 20 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="doctor" data-project="20" data-video-src="assets/videos/DOCTOR INFO VIDEO.mp4" data-title="Medical Explainer &amp; Doctor Info" data-tools="Premiere Pro + Text Motion" data-summary="Clear, engaging healthcare video edit featuring dynamic text overlays, medical callouts, and clean audio.">
+              <div class="card-video-canvas v-thumb-20">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/DOCTOR INFO VIDEO.mp4">
+                  <source src="assets/videos/DOCTOR INFO VIDEO.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">HEALTHCARE REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-user-doctor"></i> MEDICAL CLINIC</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Doctor Info Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">MEDICAL EXPLAINER</div>
+                  <h3 class="video-card-title">CLINICAL INFO SHOWCASE</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 21 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="doctor" data-project="21" data-video-src="assets/videos/doctor info video 1 .mp4" data-title="Healthcare Visual Guide Vol. 1" data-tools="Motion Graphics + Color Grade" data-summary="Short-form medical advice edit with animated infographics, precise subtitle sync, and crisp audio.">
+              <div class="card-video-canvas v-thumb-21">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/doctor info video 1 .mp4">
+                  <source src="assets/videos/doctor info video 1 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">DOCTOR INFO VOL 1</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-notes-medical"></i> HEALTH CARE</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Doctor Info Video 1"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">PATIENT EDUCATION</div>
+                  <h3 class="video-card-title">HEALTHCARE PACING</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- CARD 23 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="doctor" data-project="23" data-video-src="assets/videos/DOCTOR INFO VIDEO 6 .mp4" data-title="Health Info Short Reel" data-tools="Short-form Pacing + Subtitles" data-summary="Fast-paced clinical micro-video tailored for high retention on TikTok, Reels, and YouTube Shorts.">
+              <div class="card-video-canvas v-thumb-23">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/DOCTOR INFO VIDEO 6 .mp4">
+                  <source src="assets/videos/DOCTOR INFO VIDEO 6 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">DOCTOR INFO VOL 6</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-heart-pulse"></i> HEALTH SHORTS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Doctor Info Video 6"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">SHORT-FORM HEALTH</div>
+                  <h3 class="video-card-title">MEDICAL SHORT REEL</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- REAL ESTATE (5 Videos) -->
+
+            <!-- CARD 26 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="realestate" data-project="26" data-video-src="assets/videos/real estate video.mp4" data-title="Luxury Real Estate &amp; Architecture Promo" data-tools="Premiere Pro + DaVinci Resolve" data-summary="Sleek architectural walkthrough featuring fluid stabilization, warm ambient color grade, and elegant title lower-thirds.">
+              <div class="card-video-canvas v-thumb-26">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/real estate video.mp4">
+                  <source src="assets/videos/real estate video.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">REAL ESTATE REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-building-user"></i> LUXURY PROPERTIES</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Real Estate Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">ARCHITECTURAL PROMO</div>
+                  <h3 class="video-card-title">LUXURY RESIDENCE</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- CARD 28 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="realestate" data-project="28" data-video-src="assets/videos/REAL ESTATE MATCH CUT VIDEO STYLE .mp4" data-title="Match Cut Architecture Reel" data-tools="Match Cut Transitions + Color" data-summary="Creative real estate showcase cut using match-cut edits, rhythmic room transitions, and warm grading.">
+              <div class="card-video-canvas v-thumb-28">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/REAL ESTATE MATCH CUT VIDEO STYLE .mp4">
+                  <source src="assets/videos/REAL ESTATE MATCH CUT VIDEO STYLE .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">REAL ESTATE MATCH CUT</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-scissors"></i> MATCH CUT EDIT</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Real Estate Match Cut Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">MATCH CUT PACING</div>
+                  <h3 class="video-card-title">ARCHITECTURE MATCH CUT</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 29 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="realestate" data-project="29" data-video-src="assets/videos/real estate  3.mp4" data-title="Modern Residence Showcase Vol. 3" data-tools="DaVinci Resolve + AE" data-summary="Contemporary architectural walkthrough edit featuring vibrant color tones, smooth pans, and title overlays.">
+              <div class="card-video-canvas v-thumb-29">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/real estate  3.mp4">
+                  <source src="assets/videos/real estate  3.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">REAL ESTATE VOL 3</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-city"></i> MODERN HOMES</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Real Estate 3 Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">RESIDENTIAL TOUR</div>
+                  <h3 class="video-card-title">MODERN ESTATE</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- CARD 32 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="realestate" data-project="32" data-video-src="assets/videos/real estate video 2.mp4" data-title="Urban Apartment Cinematic Tour" data-tools="Color Grading + Speed Ramping" data-summary="Fast-paced interior video cut highlighting modern apartment amenities, room flow, and ambient audio.">
+              <div class="card-video-canvas v-thumb-32">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/real estate video 2.mp4">
+                  <source src="assets/videos/real estate video 2.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">REAL ESTATE VOL 2</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-building-circle-check"></i> URBAN APARTMENTS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Real Estate Video 2"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">URBAN LIVING</div>
+                  <h3 class="video-card-title">APARTMENT CINEMATIC</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- CARD 35 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="realestate" data-project="35" data-video-src="assets/videos/real estate video 8 .mp4" data-title="Architectural Property Promo Vol. 8" data-tools="Premiere Pro + Drone Stabilization" data-summary="Aerial drone footage combined with smooth indoor walkthrough cuts and polished title lower-thirds.">
+              <div class="card-video-canvas v-thumb-35">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/real estate video 8 .mp4">
+                  <source src="assets/videos/real estate video 8 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">REAL ESTATE VOL 8</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-helicopter"></i> AERIAL TOURS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Real Estate Video 8"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">DRONE &amp; ARCHITECTURE</div>
+                  <h3 class="video-card-title">PROPERTY PROMO</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- FACELESS & INFO EDITS (12 Videos) -->
+
+            <!-- CARD 38 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="38" data-video-src="assets/videos/EDITING STYLE .mp4" data-title="High-Retention Pacing &amp; Cut Style" data-tools="Premiere Pro + Sound FX" data-summary="Short-form video edit optimized for maximum audience watch time, featuring rapid hook cuts and sound FX.">
+              <div class="card-video-canvas v-thumb-38">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/EDITING STYLE .mp4">
+                  <source src="assets/videos/EDITING STYLE .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">EDITING STYLE REEL</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-fire"></i> VIRAL REELS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">HIGH RETENTION</div>
+                  <h3 class="video-card-title">VIRAL PACING REEL</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- CARD 40 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="40" data-video-src="assets/videos/EDITING STYLE  (3).mp4" data-title="Rhythmic Pacing &amp; VFX Cut" data-tools="After Effects + Premiere Pro" data-summary="Rhythmic cut-down reel synchronization with beat-matched transitions and subtle sound effects.">
+              <div class="card-video-canvas v-thumb-40">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/EDITING STYLE  (3).mp4">
+                  <source src="assets/videos/EDITING STYLE  (3).mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">EDITING STYLE VOL 3</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-music"></i> BEAT SYNC</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style 3"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">RHYTHMIC CUTS</div>
+                  <h3 class="video-card-title">VFX PACING EDIT</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 41 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="41" data-video-src="assets/videos/EDITING STYLE VIDEO .mp4" data-title="Social Media Viral Reel Edit" data-tools="Kinetic Subtitles + SFX" data-summary="High-converting social short featuring bold kinetic captions, quick zoom ins, and tactile SFX.">
+              <div class="card-video-canvas v-thumb-41">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/EDITING STYLE VIDEO .mp4">
+                  <source src="assets/videos/EDITING STYLE VIDEO .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">VIRAL REEL STYLE</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-brands fa-tiktok"></i> SHORT FORM</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style Video"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">VIRAL SOCIAL EDIT</div>
+                  <h3 class="video-card-title">ENGAGEMENT PACING</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+
+
+            <!-- CARD 46 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="46" data-video-src="assets/videos/editing style 2 .mp4" data-title="Engaging Explainer Edit Vol. 2" data-tools="Text Animation + SFX" data-summary="Fast-paced educational short with pop-up graphics, sound design, and active subtitle formatting.">
+              <div class="card-video-canvas v-thumb-46">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/editing style 2 .mp4">
+                  <source src="assets/videos/editing style 2 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">EDITING STYLE 2</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-lightbulb"></i> EXPLAINER REEL</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style 2 Lower"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">EXPLAINER PACING</div>
+                  <h3 class="video-card-title">KINETIC CAPTIONS</h3>
+                </div>
+              </div>
+            </article>
+
+
+            <!-- CARD 48 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="48" data-video-src="assets/videos/editing style 5 .mp4" data-title="Dynamic Content Pacing Vol. 5" data-tools="Premiere Pro + Transition FX" data-summary="Engaging video reel cut with smooth transition FX, voiceover ducking, and active graphic elements.">
+              <div class="card-video-canvas v-thumb-48">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/editing style 5 .mp4">
+                  <source src="assets/videos/editing style 5 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">EDITING STYLE 5</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-arrow-trend-up"></i> CONTENT REEL</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style 5"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">DYNAMIC PACING</div>
+                  <h3 class="video-card-title">CONTENT CREATOR REEL</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+            <!-- CARD 51 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="51" data-video-src="assets/videos/editing style  9 .mp4" data-title="Viral Short-Form Edit Vol. 9" data-tools="Premiere Pro + SFX" data-summary="High-engagement short video cut tailored for social algorithms with punchy captions and sound effects.">
+              <div class="card-video-canvas v-thumb-51">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/editing style  9 .mp4">
+                  <source src="assets/videos/editing style  9 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">EDITING STYLE 9</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-thumbs-up"></i> VIRAL EDIT</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Editing Style 9"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">VIRAL SHORT EDIT</div>
+                  <h3 class="video-card-title">RETENTION REEL</h3>
+                </div>
+              </div>
+            </article>
+
+
+
+
+
+            <!-- CARD 56 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="56" data-video-src="assets/videos/info video edits video 2.mp4" data-title="Educational Explainer Vol. 2" data-tools="Motion Graphics + Visual Aids" data-summary="Short educational video cut featuring custom visual aids, dynamic subtitle highlights, and clean audio.">
+              <div class="card-video-canvas v-thumb-56">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video 2.mp4">
+                  <source src="assets/videos/info video edits video 2.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 2</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-graduation-cap"></i> EDU MEDIA</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 2"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">EDUCATIONAL PACING</div>
+                  <h3 class="video-card-title">EXPLAINER REEL</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 57 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="57" data-video-src="assets/videos/info video edits video 4.mp4" data-title="Informational Reel Vol. 4" data-tools="Fast Cut-Down + SFX" data-summary="Paced informational short video with active visual popups, text emphasis, and voice clarity.">
+              <div class="card-video-canvas v-thumb-57">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video 4.mp4">
+                  <source src="assets/videos/info video edits video 4.mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 4</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-circle-question"></i> INFO LABS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 4"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">INFO VISUALS</div>
+                  <h3 class="video-card-title">INFORMATIONAL REEL</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 58 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="58" data-video-src="assets/videos/info video edits video 6 .mp4" data-title="Educational Short Cut Vol. 6" data-tools="Text Overlay + Pacing" data-summary="Educational short-form edit featuring clean subtitle typography and high retention pacing.">
+              <div class="card-video-canvas v-thumb-58">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video 6 .mp4">
+                  <source src="assets/videos/info video edits video 6 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 6</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-brain"></i> EDU SHORTS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 6"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">SHORT EXPLAINER</div>
+                  <h3 class="video-card-title">EDUCATIONAL SHORT</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 59 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="59" data-video-src="assets/videos/info video edits video 7 .mp4" data-title="Informational Explainer Vol. 7" data-tools="Motion Graphics + Sound FX" data-summary="Informational video edit featuring custom motion graphics, sound effects, and voiceover enhancement.">
+              <div class="card-video-canvas v-thumb-59">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video 7 .mp4">
+                  <source src="assets/videos/info video edits video 7 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 7</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-display"></i> INFO STUDIO</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 7"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">TYPOGRAPHY &amp; PACING</div>
+                  <h3 class="video-card-title">INFO EXPLAINER</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 60 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="60" data-video-src="assets/videos/info video edits video 9 .mp4" data-title="High-Impact Info Reel Vol. 9" data-tools="Premiere Pro + Audio Design" data-summary="High-impact informational edit featuring rapid visual cuts, kinetic text animation, and SFX.">
+              <div class="card-video-canvas v-thumb-60">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video 9 .mp4">
+                  <source src="assets/videos/info video edits video 9 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 9</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-bullhorn"></i> HIGH IMPACT</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 9"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">HIGH IMPACT INFO</div>
+                  <h3 class="video-card-title">INFO REEL MASTER</h3>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 61 -->
+            <article class="vertical-video-card glass-panel magnetic-target" data-category="info" data-project="61" data-video-src="assets/videos/info video edits video1 .mp4" data-title="Informational Explainer Vol. 1" data-tools="Sound FX + Kinetic Captions" data-summary="Informational short video edit with bold kinetic captions, quick zoom transitions, and audio sync.">
+              <div class="card-video-canvas v-thumb-61">
+                <video class="card-video-element" controls playsinline loop preload="none" src="assets/videos/info video edits video1 .mp4">
+                  <source src="assets/videos/info video edits video1 .mp4" type="video/mp4">
+                </video>
+                <div class="card-top-bar">
+                  <span class="video-card-badge">INFO EDITS VOL 1</span>
+                  <button class="video-card-sound-btn" type="button" aria-label="Toggle Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+                </div>
+                <div class="video-client-branding"><span class="client-logo-pill"><i class="fa-solid fa-lightbulb"></i> INFO EDITS</span></div>
+                <div class="video-card-play-btn" role="button" aria-label="Play Info Video Edits 1"><i class="fa-solid fa-play"></i><span class="play-wave-ring"></span></div>
+                <div class="video-card-meta-overlay">
+                  <div class="meta-niche-tag">INFO PACING</div>
+                  <h3 class="video-card-title">INFORMATIONAL CUT</h3>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Bottom Showcase Call-to-Action Bar -->
+          <div class="showcase-bottom-cta">
+            <div class="cta-inner-glass">
+              <div class="cta-left-text">
+                <span class="cta-badge-live">● CUSTOM EDITING SUITE</span>
+                <h3 class="cta-heading">NEED VIRAL EDITS FOR YOUR BRAND OR CHANNEL?</h3>
+                <p class="cta-desc">Get tailored reel pacing, 3D motion graphics, and sound design tailored to your niche.</p>
+              </div>
+              <a href="https://wa.me/917626874637?text=Hi%20Sumit,%20I%20saw%20your%20video%20portfolio%20and%20I'd%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-gold ripple-btn">
+                <i class="fa-brands fa-whatsapp"></i> MESSAGE ON WHATSAPP
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 5: SERVICES (CINEMATIC NLE TRACKS)
+           ============================================================ -->
+      <section class="services-section" id="services">
+        <div class="container">
+          
+          <div class="section-header-centered">
+            <div class="section-tag center">
+              <span class="tag-number">03</span>
+              <span class="tag-line"></span>
+              <span class="tag-label">CAPABILITIES</span>
+            </div>
+            <h2 class="section-title">SERVICES &amp; <span class="gold-gradient-text">EXPERTISE</span></h2>
+            <p class="section-subtitle">Precision post-production tailored to brands, creators, and agencies.</p>
+          </div>
+
+          <!-- Services Grid / Interactive NLE Tracks -->
+          <div class="services-grid">
+            
+            <!-- Service 1 -->
+            <div class="service-card glass-panel magnetic-target" data-service="1">
+              <div class="service-icon-box">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">01 / TRACK 1</div>
+                <h3 class="service-name">SHORT-FORM REEL EDITING</h3>
+                <p class="service-desc">Designed for maximum retention, instant hook engagement, and viral scroll-stopping impact across TikTok, Reels &amp; Shorts.</p>
+              </div>
+              <div class="service-tags">
+                <span>Micro-Pacing</span>
+                <span>Sound Design</span>
+                <span>Captions</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+            <!-- Service 2 -->
+            <div class="service-card glass-panel magnetic-target" data-service="2">
+              <div class="service-icon-box">
+                <i class="fa-solid fa-clapperboard"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">02 / TRACK 2</div>
+                <h3 class="service-name">BRAND ADVERTISEMENT EDITING</h3>
+                <p class="service-desc">Cinematic commercial promos that elevate brand perception, establish authority, and drive customer conversion.</p>
+              </div>
+              <div class="service-tags">
+                <span>Color Grading</span>
+                <span>Commercial Flow</span>
+                <span>4K Output</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+            <!-- Service 3 -->
+            <div class="service-card glass-panel magnetic-target" data-service="3">
+              <div class="service-icon-box">
+                <i class="fa-brands fa-youtube"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">03 / TRACK 3</div>
+                <h3 class="service-name">YOUTUBE VIDEO EDITING</h3>
+                <p class="service-desc">Structured, engaging documentary and narrative edits built specifically to sustain high Average View Duration and click-throughs.</p>
+              </div>
+              <div class="service-tags">
+                <span>Story Pacing</span>
+                <span>Visual Hooks</span>
+                <span>B-Roll Layering</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+            <!-- Service 4 -->
+            <div class="service-card glass-panel magnetic-target" data-service="4">
+              <div class="service-icon-box">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">04 / TRACK 4</div>
+                <h3 class="service-name">MOTION GRAPHICS &amp; VFX</h3>
+                <p class="service-desc">Dynamic visual typography, 2D/3D tracking, screen replacements, and UI animations that add deep polish and professionalism.</p>
+              </div>
+              <div class="service-tags">
+                <span>After Effects</span>
+                <span>Kinetic Type</span>
+                <span>Transitions</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+            <!-- Service 5 -->
+            <div class="service-card glass-panel magnetic-target" data-service="5">
+              <div class="service-icon-box">
+                <i class="fa-solid fa-palette"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">05 / TRACK 5</div>
+                <h3 class="service-name">COLOR GRADING &amp; LOOK DEV</h3>
+                <p class="service-desc">Cinematic tones, film emulation, skin-tone matching, and custom color palettes that define your distinct visual identity.</p>
+              </div>
+              <div class="service-tags">
+                <span>Film Emulation</span>
+                <span>LUT Creation</span>
+                <span>HDR / Rec.709</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+            <!-- Service 6 -->
+            <div class="service-card glass-panel magnetic-target" data-service="6">
+              <div class="service-icon-box">
+                <i class="fa-solid fa-chart-pie"></i>
+              </div>
+              <div class="service-info">
+                <div class="service-num">06 / TRACK 6</div>
+                <h3 class="service-name">SOCIAL MEDIA CONTENT PACKS</h3>
+                <p class="service-desc">Trend-aware, batch-edited content assets optimized for cross-platform distribution and consistent channel growth.</p>
+              </div>
+              <div class="service-tags">
+                <span>Omnichannel</span>
+                <span>Fast Turnaround</span>
+                <span>Scalable</span>
+              </div>
+              <div class="service-hover-line"></div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 6: PROCESS (EDITING TIMELINE UI)
+           ============================================================ -->
+      <section class="process-section" id="process">
+        <div class="container">
+          
+          <div class="section-header-centered">
+            <div class="section-tag center">
+              <span class="tag-number">04</span>
+              <span class="tag-line"></span>
+              <span class="tag-label">WORKFLOW</span>
+            </div>
+            <h2 class="section-title">THE EDITING <span class="gold-gradient-text">TIMELINE</span></h2>
+            <p class="section-subtitle">How we transform raw footage into a captivating cinematic asset.</p>
+          </div>
+
+          <!-- Process Timeline UI -->
+          <div class="process-timeline-ui">
+            
+            <!-- SVG Connecting Dynamic Line -->
+            <div class="process-track-bar">
+              <div class="process-track-fill" id="processTrackFill"></div>
+            </div>
+
+            <!-- 4 Process Nodes -->
+            <div class="process-nodes-grid">
+              
+              <!-- Step 1 -->
+              <div class="process-node-card glass-panel magnetic-target" data-step="1">
+                <div class="node-marker">
+                  <span class="node-dot"></span>
+                  <span class="node-num">01</span>
+                </div>
+                <div class="node-body">
+                  <span class="node-phase">PHASE 01</span>
+                  <h3 class="node-title">BRIEF &amp; VISION</h3>
+                  <p class="node-desc">Deep-dive into your brand voice, target audience psychology, and specific goal metrics before cutting a single frame.</p>
+                  <div class="node-meta-tag">Asset Ingest &amp; Script Breakdown</div>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="process-node-card glass-panel magnetic-target" data-step="2">
+                <div class="node-marker">
+                  <span class="node-dot"></span>
+                  <span class="node-num">02</span>
+                </div>
+                <div class="node-body">
+                  <span class="node-phase">PHASE 02</span>
+                  <h3 class="node-title">STRUCTURE &amp; ROUGH CUT</h3>
+                  <p class="node-desc">Crafting the core narrative spine, dialling in pacing, hook timing, and removing any friction points that cause viewer drop-off.</p>
+                  <div class="node-meta-tag">Rough Cut &amp; Rhythm Sync</div>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="process-node-card glass-panel magnetic-target" data-step="3">
+                <div class="node-marker">
+                  <span class="node-dot"></span>
+                  <span class="node-num">03</span>
+                </div>
+                <div class="node-body">
+                  <span class="node-phase">PHASE 03</span>
+                  <h3 class="node-title">MOTION &amp; POLISH</h3>
+                  <p class="node-desc">Injecting custom motion graphics, sound design layers (whooshes, risers, hits), seamless transitions, and color grading.</p>
+                  <div class="node-meta-tag">SFX, VFX &amp; Color Grading</div>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="process-node-card glass-panel magnetic-target" data-step="4">
+                <div class="node-marker">
+                  <span class="node-dot"></span>
+                  <span class="node-num">04</span>
+                </div>
+                <div class="node-body">
+                  <span class="node-phase">PHASE 04</span>
+                  <h3 class="node-title">DELIVERY &amp; SCALE</h3>
+                  <p class="node-desc">Final ProRes master exports and bitrate-optimized deliverables formatted for YouTube, Instagram, and TikTok algorithms.</p>
+                  <div class="node-meta-tag">Master 4K Export &amp; Variations</div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 7: FINAL CALL TO ACTION (3D CANVAS + WHATSAPP)
+           ============================================================ -->
+      <section class="cta-section" id="cta">
+        
+        <!-- 3D Mesh Canvas Background -->
+        <div class="cta-canvas-wrapper" aria-hidden="true">
+          <canvas id="threeCtaCanvas"></canvas>
+        </div>
+
+        <div class="container cta-content-box">
+          
+          <div class="section-tag center">
+            <span class="tag-number">05</span>
+            <span class="tag-line"></span>
+            <span class="tag-label">LET'S COLLABORATE</span>
+          </div>
+
+          <h2 class="cta-main-headline">
+            READY TO MAKE CONTENT<br />
+            <span class="gold-gradient-text">THAT ACTUALLY WORKS?</span>
+          </h2>
+
+          <p class="cta-subheading">
+            Let's create something that stops the scroll and demands attention. Fast turnaround, pristine quality.
+          </p>
+
+          <!-- WhatsApp Direct Conversion Button -->
+          <div class="cta-action-center">
+            <a href="https://wa.me/917626874637?text=Hi%20Sumit!%20I'm%20ready%20to%20start%20a%20video%20editing%20project.%20Let's%20discuss%20details." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-dominant magnetic-target ripple-btn" id="mainWhatsappCta">
+              <i class="fa-brands fa-whatsapp cta-wa-icon"></i>
+              <div class="btn-cta-text">
+                <span class="cta-primary-title">MESSAGE ON WHATSAPP</span>
+                <span class="cta-secondary-sub">+91 76268 74637 · Quick Response</span>
+              </div>
+              <i class="fa-solid fa-arrow-right cta-arrow"></i>
+            </a>
+          </div>
+
+          <!-- Quick Contact Details Card -->
+          <div class="cta-direct-info-card glass-panel">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-phone gold"></i> PHONE / WHATSAPP:</span>
+              <a href="tel:+917626874637" class="info-val copyable" data-copy="7626874637" title="Click to copy">
+                +91 76268 74637 <i class="fa-regular fa-copy copy-icon"></i>
+              </a>
+            </div>
+            <div class="info-separator"></div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-clock cyan"></i> RESPONSE TIME:</span>
+              <span class="info-val highlight">⚡ Within 15 Minutes</span>
+            </div>
+            <div class="info-separator"></div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-location-dot gold"></i> LOCATION:</span>
+              <span class="info-val">Remote / Worldwide</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ============================================================
+           FOOTER
+           ============================================================ -->
+      <footer class="site-footer" id="siteFooter">
+        <div class="container footer-grid">
+          
+          <div class="footer-col-brand">
+            <div class="logo-mark small">
+              <span class="mark-letter">S</span>
+              <span class="mark-letter gold">K</span>
+            </div>
+            <span class="footer-brand-name">SUMIT KUMAR</span>
+            <p class="footer-tagline">Cinematic Video Editor &amp; Storyteller.</p>
+          </div>
+
+          <div class="footer-col-nav">
+            <span class="footer-col-title">NAVIGATION</span>
+            <ul class="footer-links">
+              <li><a href="#hero">Back to Top</a></li>
+              <li><a href="#interview">About &amp; Philosophy</a></li>
+              <li><a href="#showcase">Signature Showcase</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#process">Editing Workflow</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col-social">
+            <span class="footer-col-title">CONNECT</span>
+            <div class="social-links-row">
+              <a href="https://wa.me/917626874637" target="_blank" rel="noopener noreferrer" class="social-circle magnetic-target" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-circle magnetic-target" aria-label="Instagram">
+                <i class="fa-brands fa-instagram"></i>
+              </a>
+              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-circle magnetic-target" aria-label="YouTube">
+                <i class="fa-brands fa-youtube"></i>
+              </a>
+              <a href="mailto:contact@sumitkumar.edit" class="social-circle magnetic-target" aria-label="Email">
+                <i class="fa-regular fa-envelope"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="footer-bottom-bar container">
+          <div class="footer-copy">
+            © 2026 Sumit Kumar. All rights reserved. Every frame is a decision.
+          </div>
+          <div class="footer-timecode">
+            <span class="tc-led">TIMECODE OUT // 00:24:00:00</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       INTERACTIVE VIDEO PLAYER MODAL WITH BEFORE/AFTER COLOR SLIDER
+       ============================================================ -->
+  <dialog class="video-modal-dialog" id="videoModalDialog" aria-labelledby="modalProjectTitle">
+    <div class="modal-backdrop-blur" id="modalBackdrop"></div>
+    
+    <div class="modal-window glass-panel">
+      
+      <!-- Modal Title Bar -->
+      <div class="modal-header-bar">
+        <div class="modal-project-meta">
+          <span class="modal-tag" id="modalProjectCategory">SHORT FORM REEL</span>
+          <h3 class="modal-title" id="modalProjectTitle">HIGH-RETENTION VIRAL REEL</h3>
+        </div>
+        <div class="modal-tools-badge" id="modalProjectTools">Premiere Pro · CapCut Pro</div>
+        <button class="modal-close-btn magnetic-target" id="modalCloseBtn" type="button" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Video Player Viewport -->
+      <div class="modal-player-viewport" id="modalPlayerViewport">
+        
+        <!-- Direct Video Player Viewport -->
+        <div class="video-display-area" id="videoDisplayArea">
+          <!-- Real HTML5 Video Player -->
+          <video class="modal-actual-video video-active" id="modalActualVideo" controls playsinline preload="auto"></video>
+        </div>
+
+        <!-- Custom NLE Transport Controls -->
+        <div class="modal-transport-bar">
+          <div class="transport-scrub-row">
+            <input type="range" class="modal-scrub-slider" id="modalScrubSlider" min="0" max="100" value="0" aria-label="Scrub video timeline" />
+          </div>
+          
+          <div class="transport-buttons-row">
+            <div class="transport-left">
+              <button class="transport-btn" id="modalPlayPauseBtn" type="button" aria-label="Play/Pause">
+                <i class="fa-solid fa-play" id="playPauseIcon"></i>
+              </button>
+              <button class="transport-btn" id="modalRestartBtn" type="button" aria-label="Restart">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <span class="transport-time" id="modalTimeDisplay">00:00 / 00:00</span>
+            </div>
+
+            <div class="transport-center"></div>
+
+            <div class="transport-right">
+              <!-- Speed Toggle -->
+              <div class="speed-toggle-group">
+                <button class="speed-btn active" data-speed="1">1x</button>
+                <button class="speed-btn" data-speed="1.5">1.5x</button>
+                <button class="speed-btn" data-speed="2">2x</button>
+              </div>
+              <!-- Aspect Toggle -->
+              <button class="aspect-toggle-btn" id="aspectToggleBtn" title="Toggle 9:16 / 16:9 Aspect Ratio">
+                <i class="fa-solid fa-mobile-screen"></i> 9:16
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Bottom Info & Direct Hire -->
+      <div class="modal-bottom-details">
+        <div class="modal-summary-text" id="modalProjectSummary">
+          Fast-paced hook architecture with kinetic subtitles, micro-sound design, and dynamic whip transitions designed to stop the thumb on feed.
+        </div>
+        <a href="https://wa.me/917626874637?text=Hi%20Sumit,%20I'm%20interested%20in%20an%20edit%20like%20this%20for%20my%20brand." target="_blank" rel="noopener noreferrer" class="btn btn-gold modal-cta-btn">
+          <i class="fa-brands fa-whatsapp"></i> REQUEST SIMILAR EDIT
+        </a>
+      </div>
+
+    </div>
+  </dialog>
+
+  <!-- ============================================================
+       STICKY FLOATING WHATSAPP BADGE (MOBILE & DESKTOP)
+       ============================================================ -->
+  <aside class="sticky-whatsapp-badge" id="stickyWhatsapp">
+    <a href="https://wa.me/917626874637?text=Hi%20Sumit,%20I%20want%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener noreferrer" class="wa-float-btn magnetic-target" aria-label="Chat with Sumit on WhatsApp">
+      <div class="wa-icon-glow">
+        <i class="fa-brands fa-whatsapp"></i>
+      </div>
+      <div class="wa-hover-tooltip">
+        <span class="wa-tooltip-name">Sumit Kumar</span>
+        <span class="wa-tooltip-msg">⚡ Online · Tap to Chat</span>
+      </div>
+    </a>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Javascript Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/three-bg.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
